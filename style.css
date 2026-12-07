@@ -1,0 +1,604 @@
+/* ═══════════════════════════════════════════════
+   Ajudante de Tomada de Decisões — style.css
+   Dark-mode design system
+   ═══════════════════════════════════════════════ */
+
+/* ── Reset & Base ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg:          #09090B;
+  --card:        #18181B;
+  --border:      #27272A;
+  --border-mid:  #3F3F46;
+  --text:        #FFFFFF;
+  --text-muted:  #A1A1AA;
+  --accent:      #8B5CF6;
+  --accent-glow: rgba(139, 92, 246, 0.35);
+  --danger:      #EF4444;
+  --success:     #10B981;
+
+  --radius-sm:  6px;
+  --radius-md:  12px;
+  --radius-lg:  18px;
+  --radius-xl:  24px;
+
+  --transition: 0.2s ease;
+}
+
+html, body {
+  height: 100%;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── App wrapper ── */
+.app-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 20px 60px;
+  gap: 32px;
+}
+
+/* ── Header ── */
+.app-header {
+  text-align: center;
+}
+
+.app-title {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.title-icon {
+  font-size: 1em;
+}
+
+.app-subtitle {
+  color: var(--text-muted);
+  margin-top: 4px;
+  font-size: 0.95rem;
+}
+
+/* ── Main layout (two columns) ── */
+.main-layout {
+  display: flex;
+  gap: 32px;
+  width: 100%;
+  max-width: 980px;
+  align-items: flex-start;
+}
+
+/* ── Wheel section ── */
+.wheel-section {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.wheel-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#wheelCanvas {
+  border-radius: 50%;
+  display: block;
+  /* Subtle ring so the canvas edge is visible on dark bg */
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 40px rgba(139, 92, 246, 0.15);
+  max-width: 100%;
+  height: auto;
+}
+
+/* ── Pointer (triangle, 12 o'clock, pointing down) ── */
+.wheel-pointer {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  width: 0;
+  height: 0;
+  /* Downward-pointing triangle */
+  border-left:   14px solid transparent;
+  border-right:  14px solid transparent;
+  border-top:    26px solid #FFFFFF;
+  /* Drop shadow to separate from wheel */
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.9));
+}
+
+/* ── Spin button ── */
+.spin-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 40px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #fff;
+  background: linear-gradient(135deg, #8B5CF6, #6366F1);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+  min-width: 200px;
+}
+
+.spin-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 28px rgba(139, 92, 246, 0.6);
+}
+
+.spin-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.spin-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.spin-btn-icon {
+  font-size: 1.1em;
+}
+
+/* ── Controls section ── */
+.controls-section {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+/* ── Tabs ── */
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 14px 20px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--transition), background var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px; /* overlap the panel border */
+}
+
+.tab-btn:hover {
+  color: var(--text);
+  background: rgba(255,255,255,0.03);
+}
+
+.tab-btn.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  background: rgba(139, 92, 246, 0.07);
+}
+
+/* ── Tab panels ── */
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+.panel-inner {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ── Form elements ── */
+.field-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.optional {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #52525B;
+}
+
+.text-input {
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font-size: 0.95rem;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  outline: none;
+}
+
+.text-input::placeholder {
+  color: #52525B;
+}
+
+.text-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.text-input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ── Add option row ── */
+.add-option-row {
+  display: flex;
+  gap: 8px;
+}
+
+.add-option-row .text-input {
+  flex: 1;
+}
+
+.add-btn {
+  padding: 11px 16px;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius-md);
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity var(--transition), transform var(--transition);
+  flex-shrink: 0;
+}
+
+.add-btn:hover:not(:disabled) {
+  opacity: 0.85;
+  transform: translateY(-1px);
+}
+
+.add-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Counter row ── */
+.option-counter-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 20px;
+}
+
+.option-counter {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.limit-warning {
+  font-size: 0.78rem;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* ── Option tags ── */
+.option-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 10px;
+}
+
+.option-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 12px;
+  border-radius: 50px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fff;
+  /* Color set by JS inline style */
+  background: var(--accent);
+  animation: tagIn 0.18s ease;
+}
+
+@keyframes tagIn {
+  from { opacity: 0; transform: scale(0.8); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.tag-remove {
+  background: rgba(0,0,0,0.25);
+  border: none;
+  color: rgba(255,255,255,0.85);
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  line-height: 1;
+  transition: background var(--transition);
+}
+
+.tag-remove:hover {
+  background: rgba(0,0,0,0.5);
+}
+
+/* ── Warnings ── */
+.min-warning {
+  font-size: 0.82rem;
+  color: #F97316;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.min-warning::before {
+  content: '⚠';
+}
+
+/* ── Clear button ── */
+.clear-btn {
+  align-self: flex-start;
+  padding: 7px 14px;
+  background: transparent;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.clear-btn:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* ── Oracle badges ── */
+.oracle-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.preview-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  font-weight: 600;
+}
+
+.oracle-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.oracle-badge {
+  padding: 5px 14px;
+  border-radius: 50px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.oracle-badge.yes {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10B981;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.oracle-badge.no {
+  background: rgba(239, 68, 68, 0.12);
+  color: #EF4444;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+/* ── Result card ── */
+.result-card {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(520px, calc(100vw - 32px));
+  background: var(--card);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-xl);
+  box-shadow:
+    0 0 0 1px rgba(139,92,246,0.2),
+    0 20px 60px rgba(0,0,0,0.6),
+    0 0 40px rgba(139,92,246,0.15);
+  padding: 28px 28px 24px;
+  z-index: 100;
+  animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateX(-50%) translateY(30px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+.result-card.hidden {
+  display: none;
+}
+
+.result-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 4px;
+  transition: color var(--transition);
+}
+
+.result-close:hover {
+  color: var(--text);
+}
+
+.result-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.result-question {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-style: italic;
+  min-height: 1.4em;
+  max-width: 90%;
+}
+
+.result-answer-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.result-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.result-answer {
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  font-weight: 800;
+  color: var(--accent);
+  /* Subtle glow */
+  text-shadow: 0 0 24px rgba(139,92,246,0.5);
+  line-height: 1.2;
+}
+
+.spin-again-btn {
+  padding: 10px 28px;
+  background: transparent;
+  border: 1px solid var(--accent);
+  border-radius: 50px;
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+
+.spin-again-btn:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* ── Utility ── */
+.hidden {
+  display: none !important;
+}
+
+/* ══════════════════════════════════════
+   Responsive breakpoints
+   ══════════════════════════════════════ */
+
+/* Tablet: stack vertically */
+@media (max-width: 760px) {
+  .main-layout {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .controls-section {
+    width: 100%;
+    max-width: 480px;
+  }
+
+  /* Shrink canvas on small screens */
+  #wheelCanvas {
+    width: 320px;
+    height: 320px;
+  }
+}
+
+/* Mobile: tighter spacing */
+@media (max-width: 480px) {
+  .app-wrapper {
+    padding: 20px 14px 50px;
+    gap: 24px;
+  }
+
+  #wheelCanvas {
+    width: 280px;
+    height: 280px;
+  }
+
+  .spin-btn {
+    min-width: 180px;
+    padding: 12px 30px;
+    font-size: 0.9rem;
+  }
+
+  .panel-inner {
+    padding: 18px;
+    gap: 12px;
+  }
+
+  .result-card {
+    bottom: 16px;
+    padding: 22px 20px 18px;
+  }
+}

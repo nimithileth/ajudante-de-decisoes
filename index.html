@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ajudante de Tomada de Decisões</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="app-wrapper">
+
+    <!-- ── Cabeçalho ── -->
+    <header class="app-header">
+      <h1 class="app-title">
+        <span class="title-icon">🎯</span>
+        Ajudante de Decisões
+      </h1>
+      <p class="app-subtitle">Deixe o destino decidir por você</p>
+    </header>
+
+    <!-- ── Layout principal ── -->
+    <main class="main-layout">
+
+      <!-- ── Coluna esquerda: roleta ── -->
+      <section class="wheel-section">
+        <div class="wheel-container">
+          <!-- Ponteiro fixo no topo (12 horas) -->
+          <div class="wheel-pointer" aria-hidden="true"></div>
+          <canvas id="wheelCanvas" width="420" height="420"></canvas>
+        </div>
+
+        <!-- Botão girar -->
+        <button id="spinBtn" class="spin-btn" disabled>
+          <span class="spin-btn-icon">🎲</span>
+          GIRAR ROLETA
+        </button>
+      </section>
+
+      <!-- ── Coluna direita: controles ── -->
+      <section class="controls-section">
+
+        <!-- Abas -->
+        <div class="tabs" role="tablist">
+          <button
+            class="tab-btn active"
+            id="tab-oracle"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-oracle"
+            data-tab="oracle"
+          >
+            🔮 Oráculo
+          </button>
+          <button
+            class="tab-btn"
+            id="tab-dilemma"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-dilemma"
+            data-tab="dilemma"
+          >
+            ⚖️ Dilema
+          </button>
+        </div>
+
+        <!-- ── Painel Oráculo ── -->
+        <div
+          class="tab-panel active"
+          id="panel-oracle"
+          role="tabpanel"
+          aria-labelledby="tab-oracle"
+        >
+          <div class="panel-inner">
+            <label class="field-label" for="oracleQuestion">
+              Qual é a sua pergunta?
+            </label>
+            <input
+              type="text"
+              id="oracleQuestion"
+              class="text-input"
+              placeholder="Ex: Devo cortar o cabelo hoje?"
+              maxlength="120"
+            />
+
+            <div class="oracle-preview">
+              <p class="preview-label">A roleta está carregada com:</p>
+              <div class="oracle-badges">
+                <span class="oracle-badge yes">Sim</span>
+                <span class="oracle-badge no">Não</span>
+                <span class="oracle-badge yes">Sem dúvida</span>
+                <span class="oracle-badge no">Nem ferrando</span>
+                <span class="oracle-badge yes">Sim</span>
+                <span class="oracle-badge no">Não</span>
+                <span class="oracle-badge yes">Sem dúvida</span>
+                <span class="oracle-badge no">Nem ferrando</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Painel Dilema ── -->
+        <div
+          class="tab-panel"
+          id="panel-dilemma"
+          role="tabpanel"
+          aria-labelledby="tab-dilemma"
+        >
+          <div class="panel-inner">
+            <label class="field-label" for="dilemmaQuestion">
+              Qual é o seu dilema? <span class="optional">(opcional)</span>
+            </label>
+            <input
+              type="text"
+              id="dilemmaQuestion"
+              class="text-input"
+              placeholder="Ex: O que comer hoje?"
+              maxlength="120"
+            />
+
+            <label class="field-label" for="optionInput">
+              Adicionar opção
+            </label>
+            <div class="add-option-row">
+              <input
+                type="text"
+                id="optionInput"
+                class="text-input"
+                placeholder="Ex: Pudim, Bolo…"
+                maxlength="40"
+              />
+              <button id="addOptionBtn" class="add-btn">+ Adicionar</button>
+            </div>
+
+            <!-- Contador e aviso de limite -->
+            <div class="option-counter-row">
+              <span id="optionCounter" class="option-counter">0/10 opções</span>
+              <span id="limitWarning" class="limit-warning hidden">
+                Limite máximo atingido
+              </span>
+            </div>
+
+            <!-- Tags das opções adicionadas -->
+            <div id="optionTags" class="option-tags" aria-live="polite"></div>
+
+            <!-- Aviso de mínimo -->
+            <p id="minWarning" class="min-warning hidden">
+              Adicione pelo menos 2 opções para girar a roleta.
+            </p>
+
+            <!-- Botão limpar tudo -->
+            <button id="clearAllBtn" class="clear-btn hidden">
+              🗑️ Limpar tudo
+            </button>
+          </div>
+        </div>
+
+      </section><!-- /controls-section -->
+    </main><!-- /main-layout -->
+
+    <!-- ── Card de resultado ── -->
+    <div id="resultCard" class="result-card hidden" role="alert" aria-live="polite">
+      <button class="result-close" id="resultClose" aria-label="Fechar resultado">✕</button>
+      <div class="result-inner">
+        <p class="result-question" id="resultQuestion"></p>
+        <div class="result-answer-wrap">
+          <span class="result-label">A roleta diz:</span>
+          <p class="result-answer" id="resultAnswer"></p>
+        </div>
+        <button class="spin-again-btn" id="spinAgainBtn">
+          🔄 Girar novamente
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /app-wrapper -->
+
+  <script src="script.js"></script>
+</body>
+</html>
